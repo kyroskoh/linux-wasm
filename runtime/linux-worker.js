@@ -754,21 +754,24 @@
 
     // Texture functions
     wasm_gl_gen_textures: (n, textures_ptr) => {
-      const result_buffer_i32 = new Int32Array(shared_result_buffer);
-      result_buffer_i32[0] = 0; // Reset result flag
-      
+      const result = new Int32Array(new SharedArrayBuffer((1 + n) * 4));
+      Atomics.store(result, 0, 0); // Reset result flag
+
       port.postMessage({
         method: "graphics_gl_gen_textures",
         n: n,
+        result_buffer: result,
       });
       
       // Wait for main thread to generate textures
-      Atomics.wait(result_buffer_i32, 0, 0);
-      
-      // Read texture IDs from result buffer
-      const memory_u32 = new Uint32Array(memory.buffer);
-      for (let i = 0; i < n; i++) {
-        memory_u32[textures_ptr / 4 + i] = result_buffer_i32[1 + i];
+      Atomics.wait(result, 0, 0);
+
+      // Read texture IDs from result buffer (stored at indices 1..n)
+      if (textures_ptr) {
+        const memory_u32 = new Uint32Array(memory.buffer);
+        for (let i = 0; i < n; i++) {
+          memory_u32[textures_ptr / 4 + i] = result[1 + i];
+        }
       }
     },
 
@@ -1022,6 +1025,16 @@
               debugger
               throw WebAssembly.RuntimeError('abort');
             },
+
+            // Graphics host functions (EGL/GL) - forwarded from host_callbacks so that
+            // user-space graphics executables can import them.
+            ...Object.fromEntries(
+              Object.entries(host_callbacks).filter(([key]) =>
+                key.startsWith("wasm_gl_") ||
+                key.startsWith("wasm_egl_") ||
+                key.startsWith("wasm_graphics_")
+              )
+            ),
           },
         };
 
@@ -1085,8 +1098,13 @@
             // its value (__wasm_apply_data_relocs() called would have overwritten it in this case) it does not matter.
             instance.exports._start();
             throw new Error("Wasm function _start() returned (it should never return)!");
-          } else {
-            throw new Error("Wasm function _start() not defined!");
+          } else if (instance.exports.main) {
+            // No _start (e.g. shared wasm modules compiled without CRT). Call main() directly.
+            if (instance.exports.__wasm_call_ctors) {
+              instance.exports.__wasm_call_ctors();
+            }
+            instance.exports.main();
+            throw new Error("Wasm function main() returned (it should never return)!");
           }
         }
       };

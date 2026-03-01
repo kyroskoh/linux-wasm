@@ -11,6 +11,7 @@
 #define WASM_GRAPHICS_H
 
 #include <stdint.h>
+#include <stddef.h>
 
 // EGL types
 typedef int32_t EGLint;
@@ -57,6 +58,7 @@ typedef unsigned char GLubyte;
 typedef unsigned short GLushort;
 typedef float GLfloat;
 typedef float GLclampf;
+typedef char GLchar;
 typedef void GLvoid;
 
 // OpenGL ES constants

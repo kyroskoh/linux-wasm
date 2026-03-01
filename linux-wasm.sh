@@ -227,7 +227,9 @@ case "$1" in # note use of ;;& meaning that each case is re-tested (can hit mult
             "$LW_INSTALL/llvm/bin/clang" \
                 --target=wasm32-unknown-unknown \
                 "--sysroot=$LW_INSTALL/musl" \
-                -fPIC -shared \
+                -fPIC -nostartfiles \
+                -Wl,--export-all -Wl,--import-undefined -Wl,-shared \
+                -Wl,--no-entry -Wl,--import-memory -Wl,--shared-memory \
                 $LW_DEBUG_CFLAGS \
                 -o "$LW_INSTALL/graphics-examples/example-graphics.wasm" \
                 "$LW_ROOT/runtime/examples/example-graphics.c"
@@ -245,7 +247,9 @@ case "$1" in # note use of ;;& meaning that each case is re-tested (can hit mult
             "$LW_INSTALL/llvm/bin/clang" \
                 --target=wasm32-unknown-unknown \
                 "--sysroot=$LW_INSTALL/musl" \
-                -fPIC -shared \
+                -fPIC -nostartfiles \
+                -Wl,--export-all -Wl,--import-undefined -Wl,-shared \
+                -Wl,--no-entry -Wl,--import-memory -Wl,--shared-memory \
                 $LW_DEBUG_CFLAGS \
                 -o "$LW_INSTALL/graphics-examples/example-shaders.wasm" \
                 "$LW_ROOT/runtime/examples/example-shaders.c"
@@ -263,7 +267,9 @@ case "$1" in # note use of ;;& meaning that each case is re-tested (can hit mult
             "$LW_INSTALL/llvm/bin/clang" \
                 --target=wasm32-unknown-unknown \
                 "--sysroot=$LW_INSTALL/musl" \
-                -fPIC -shared \
+                -fPIC -nostartfiles \
+                -Wl,--export-all -Wl,--import-undefined -Wl,-shared \
+                -Wl,--no-entry -Wl,--import-memory -Wl,--shared-memory \
                 $LW_DEBUG_CFLAGS \
                 -o "$LW_INSTALL/graphics-examples/example-texture.wasm" \
                 "$LW_ROOT/runtime/examples/example-texture.c"
@@ -281,8 +287,11 @@ case "$1" in # note use of ;;& meaning that each case is re-tested (can hit mult
             "$LW_INSTALL/llvm/bin/clang" \
                 --target=wasm32-unknown-unknown \
                 "--sysroot=$LW_INSTALL/musl" \
-                -fPIC -shared \
+                -fPIC -nostartfiles \
+                -Wl,--export-all -Wl,--import-undefined -Wl,-shared \
+                -Wl,--no-entry -Wl,--import-memory -Wl,--shared-memory \
                 $LW_DEBUG_CFLAGS \
+                -lm \
                 -o "$LW_INSTALL/graphics-examples/example-cube.wasm" \
                 "$LW_ROOT/runtime/examples/example-cube.c"
             echo "Built example-cube.wasm"
@@ -299,8 +308,11 @@ case "$1" in # note use of ;;& meaning that each case is re-tested (can hit mult
             "$LW_INSTALL/llvm/bin/clang" \
                 --target=wasm32-unknown-unknown \
                 "--sysroot=$LW_INSTALL/musl" \
-                -fPIC -shared \
+                -fPIC -nostartfiles \
+                -Wl,--export-all -Wl,--import-undefined -Wl,-shared \
+                -Wl,--no-entry -Wl,--import-memory -Wl,--shared-memory \
                 $LW_DEBUG_CFLAGS \
+                -lm \
                 -o "$LW_INSTALL/graphics-examples/example-demo.wasm" \
                 "$LW_ROOT/runtime/examples/example-demo.c"
             echo "Built example-demo.wasm"

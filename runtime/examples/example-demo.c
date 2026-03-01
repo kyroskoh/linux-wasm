@@ -41,9 +41,11 @@ const char* fragment_shader_source =
     "uniform sampler2D u_texture;\n"
     "uniform vec3 u_tint_color;\n"
     "void main() {\n"
-    "  vec4 tex_color = texture2D(u_texture, v_texcoord);\n"
-    "  vec3 tinted = tex_color.rgb * u_tint_color;\n"
-    "  gl_FragColor = vec4(tinted * v_lighting, tex_color.a);\n"
+    // "  vec4 tex_color = texture2D(u_texture, v_texcoord);\n"
+    // "  vec3 tinted = tex_color.rgb * u_tint_color;\n"
+    // "  gl_FragColor = vec4(tinted * v_lighting, tex_color.a);\n"
+    "  vec3 color = u_tint_color;\n"
+    "  gl_FragColor = vec4(color * v_lighting, 1.0);\n"
     "}\n";
 
 // Matrix math
@@ -61,7 +63,7 @@ static void mat4_multiply(mat4 result, const mat4 a, const mat4 b) {
         for (int j = 0; j < 4; j++) {
             temp[i * 4 + j] = 0.0f;
             for (int k = 0; k < 4; k++) {
-                temp[i * 4 + j] += a[i * 4 + k] * b[k * 4 + j];
+                temp[i * 4 + j] += a[k * 4 + j] * b[i * 4 + k];
             }
         }
     }

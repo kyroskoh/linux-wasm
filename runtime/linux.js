@@ -330,25 +330,15 @@ const linux = async (worker_url, vmlinux, boot_cmdline, initrd, log, console_wri
     graphics_gl_gen_textures: (message) => {
       if (!graphics || !graphics.gl) return;
       
-      const texture_ids = [];
       for (let i = 0; i < message.n; i++) {
         const texture = graphics.gl.createTexture();
         const id = graphics.nextTextureId++;
         graphics.textures.set(id, texture);
-        texture_ids.push(id);
+        message.result_buffer[1 + i] = id;
       }
-      
-      // Write texture IDs to shared result buffer
-      const result_buffer = message.worker._result_buffer;
-      if (result_buffer) {
-        const result_i32 = new Int32Array(result_buffer);
-        for (let i = 0; i < texture_ids.length; i++) {
-          result_i32[1 + i] = texture_ids[i];
-        }
-        // Signal completion
-        result_i32[0] = 1;
-        Atomics.notify(result_i32, 0);
-      }
+      // Signal completion (index 0 is the flag)
+      Atomics.store(message.result_buffer, 0, 1);
+      Atomics.notify(message.result_buffer, 0, 1);
     },
 
     graphics_gl_delete_textures: (message) => {

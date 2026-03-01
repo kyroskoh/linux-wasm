@@ -58,7 +58,7 @@ static void mat4_multiply(mat4 result, const mat4 a, const mat4 b) {
         for (int j = 0; j < 4; j++) {
             temp[i * 4 + j] = 0.0f;
             for (int k = 0; k < 4; k++) {
-                temp[i * 4 + j] += a[i * 4 + k] * b[k * 4 + j];
+                temp[i * 4 + j] += a[k * 4 + j] * b[i * 4 + k];
             }
         }
     }
